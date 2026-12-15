@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Tentang Aplikasi{% endblock %}
+{% block page_id %}about{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tentang Aplikasi</h1>
+    <p class="muted">Mengenal Twitter Spam Detection, tujuan, dan teknologi di baliknya.</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2 class="section-title first">Deskripsi</h2>
+  <p>Twitter Spam Detection adalah aplikasi web untuk mengidentifikasi dan mengklasifikasikan komentar atau balasan spam pada kolom komentar Twitter (X). Pengguna memasukkan teks komentar, lalu model Machine Learning akan memprediksi apakah komentar tersebut <strong>Spam</strong> atau <strong>Non-Spam</strong>, lengkap dengan probabilitas prediksinya dan ciri khas Twitter seperti tautan, @mention, dan #hashtag.</p>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 class="section-title first">Tujuan pembuatan</h2>
+    <ul class="bullets">
+      <li>Menerapkan model klasifikasi teks hasil pelatihan ke dalam aplikasi web untuk kasus komentar Twitter.</li>
+      <li>Membantu pengguna menilai komentar mencurigakan sebelum menanggapi atau membukanya.</li>
+      <li>Menyimpan riwayat dan statistik analisis agar mudah ditinjau kembali.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2 class="section-title first">Latar belakang masalah</h2>
+    <p>Kolom komentar Twitter kerap dibanjiri spam: giveaway palsu, promosi berulang, hingga tautan penipuan (phishing) yang menyasar banyak orang sekaligus. Volume komentar yang besar membuat penyaringan manual tidak praktis, sehingga pendekatan otomatis berbasis Machine Learning menjadi solusi yang relevan.</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="section-title first">Teknologi yang digunakan</h2>
+  <div class="tech">
+    <div><span>{{ icon('code') }}</span><strong>Python Flask</strong><small>Backend &amp; API</small></div>
+    <div><span>{{ icon('cpu') }}</span><strong>scikit-learn</strong><small>TF-IDF + Multinomial NB</small></div>
+    <div><span>{{ icon('database') }}</span><strong>SQLite</strong><small>Penyimpanan riwayat</small></div>
+    <div><span>{{ icon('activity') }}</span><strong>Chart.js</strong><small>Visualisasi data</small></div>
+    <div><span>{{ icon('scan') }}</span><strong>HTML · CSS · JS</strong><small>Antarmuka pengguna</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="section-title first">Machine Learning singkat</h2>
+  <p>Machine Learning memungkinkan komputer belajar pola dari contoh data. Di sini, model mempelajari ribuan contoh teks berlabel Spam dan Non-Spam. Saat ada komentar baru, model membandingkan kata-kata di dalamnya dengan pola yang telah dipelajari untuk memutuskan kelasnya. Model tidak dilatih ulang oleh aplikasi ini; aplikasi hanya memakai model yang sudah dilatih di Google Colab.</p>
+  <p class="hint">Hasil prediksi bersifat probabilistik dan bisa keliru. Gunakan sebagai alat bantu, bukan satu-satunya penentu.</p>
+</section>
+
+<section class="card dev">
+  <h2 class="section-title first">Informasi pengembang</h2>
+  <div class="dev-body">
+    <div class="avatar">{{ icon('user') }}</div>
+    <div>
+      <h3>{{ dev.name }}</h3>
+      <p class="muted">{{ dev.role }} · {{ dev.institution }}</p>
+      <p class="dev-links">
+        <a class="link" href="mailto:{{ dev.email }}">{{ icon('mail') }} {{ dev.email }}</a>
+        <a class="link" href="{{ dev.github }}" target="_blank" rel="noopener noreferrer">{{ icon('code') }} {{ dev.github }}</a>
+      </p>
+    </div>
+  </div>
+  <p class="hint">Edit bagian <code>DEVELOPER</code> di <code>app.py</code> untuk mengganti informasi ini.</p>
+</section>
+{% endblock %}

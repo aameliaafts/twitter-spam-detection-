@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Analisis{% endblock %}
+{% block page_id %}history{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Riwayat Analisis</h1>
+    <p class="muted">Seluruh komentar Twitter yang pernah Anda analisis, tersimpan di database SQLite.</p>
+  </div>
+  <button type="button" class="btn btn-ghost btn-danger-text" id="clearAllBtn">{{ icon('trash') }} Hapus semua</button>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="search">
+      {{ icon('search') }}
+      <input type="search" id="searchInput" placeholder="Cari isi komentar…" aria-label="Cari komentar" maxlength="200">
+    </div>
+    <select id="labelFilter" aria-label="Filter kategori">
+      <option value="">Semua kategori</option>
+      <option value="SPAM">Spam</option>
+      <option value="NON_SPAM">Non-Spam</option>
+    </select>
+    <select id="sortSelect" aria-label="Urutkan">
+      <option value="newest">Terbaru dulu</option>
+      <option value="oldest">Terlama dulu</option>
+    </select>
+  </div>
+
+  <div class="table-wrap" id="tableWrap">
+    <table class="table">
+      <thead>
+        <tr><th>Komentar</th><th>Hasil</th><th>Probabilitas</th><th>Waktu analisis</th><th class="right">Aksi</th></tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+
+  <div class="empty" id="historyEmpty" hidden>
+    <div class="empty-icon">{{ icon('inbox') }}</div>
+    <h3 id="emptyTitle">Belum ada riwayat</h3>
+    <p id="emptyText">Komentar yang Anda analisis akan tersimpan dan muncul di sini.</p>
+    <a class="btn btn-primary" id="emptyCta" href="{{ url_for('detect') }}">{{ icon('scan') }} Deteksi komentar</a>
+  </div>
+
+  <div class="pager" id="pager" hidden>
+    <span class="muted small" id="pagerInfo"></span>
+    <div class="pager-btns">
+      <button type="button" class="btn btn-ghost btn-sm" id="prevPage">{{ icon('chevron-left') }} Sebelumnya</button>
+      <span class="pager-page" id="pagerPage"></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="nextPage">Berikutnya {{ icon('chevron-right') }}</button>
+    </div>
+  </div>
+</section>
+{% endblock %}

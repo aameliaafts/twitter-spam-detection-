@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Detail Analisis #{{ item.id }}{% endblock %}
+{% block page_id %}detail{% endblock %}
+
+{% block content %}
+{% set is_spam = item.label == 'SPAM' %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{{ url_for('history') }}">{{ icon('arrow-left') }} Kembali ke riwayat</a>
+    <h1>Detail Analisis <span class="muted">#{{ item.id }}</span></h1>
+  </div>
+  <button type="button" class="btn btn-ghost btn-danger-text" id="deleteBtn" data-id="{{ item.id }}">{{ icon('trash') }} Hapus riwayat</button>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <div class="result-top">
+      <div class="result-badge {{ 'spam' if is_spam else 'ham' }}">{{ icon('alert' if is_spam else 'check') }}</div>
+      <div>
+        <span class="muted small">Hasil prediksi</span>
+        <h2 class="result-label {{ 'spam' if is_spam else 'ham' }}">{{ label_text[item.label] }}</h2>
+      </div>
+    </div>
+    <p class="result-explain">{{ explanation_text }}</p>
+
+    <h3 class="section-title">Isi komentar</h3>
+    <div class="message-box">{{ item.message }}</div>
+
+    <h3 class="section-title">Ciri komentar Twitter</h3>
+    <div class="chip-row">
+      {% for s in signals %}<span class="chip static{{ ' chip-spam' if s.flag }}">{{ s.label }}: {{ s.value }}</span>{% endfor %}
+    </div>
+    <p class="hint">Dihitung dari teks komentar; hanya informasi tambahan dan tidak memengaruhi prediksi model.</p>
+
+    {% if terms.spam or terms.non_spam %}
+    <h3 class="section-title">Kata yang paling berpengaruh</h3>
+    <div class="terms-grid">
+      <div>
+        <span class="small muted">Condong ke Spam</span>
+        <div class="chip-row">
+          {% for t in terms.spam %}<span class="chip chip-spam static">{{ t.term }}</span>{% else %}<span class="muted small">–</span>{% endfor %}
+        </div>
+      </div>
+      <div>
+        <span class="small muted">Condong ke Non-Spam</span>
+        <div class="chip-row">
+          {% for t in terms.non_spam %}<span class="chip chip-ham static">{{ t.term }}</span>{% else %}<span class="muted small">–</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <p class="hint">Dihitung dari bobot TF-IDF kata dikalikan selisih log-probabilitas kata pada kelas Spam dan Non-Spam di model.</p>
+    {% endif %}
+  </section>
+
+  <aside class="detail-side">
+    <section class="card">
+      <h3 class="section-title first">Probabilitas prediksi</h3>
+      {% if item.prob_spam is not none %}
+      <div class="prob">
+        <div class="prob-row"><span>Spam</span><strong>{{ '%.1f' % (item.prob_spam * 100) }}%</strong></div>
+        <div class="bar"><span class="bar-fill spam" style="width: {{ '%.1f' % (item.prob_spam * 100) }}%"></span></div>
+        <div class="prob-row"><span>Non-Spam</span><strong>{{ '%.1f' % (item.prob_nonspam * 100) }}%</strong></div>
+        <div class="bar"><span class="bar-fill ham" style="width: {{ '%.1f' % (item.prob_nonspam * 100) }}%"></span></div>
+      </div>
+      {% else %}
+      <p class="muted">Model tidak menyediakan probabilitas untuk analisis ini.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h3 class="section-title first">Informasi analisis</h3>
+      <dl class="meta">
+        <div><dt>Tanggal analisis</dt><dd><time data-iso="{{ item.created_at }}">{{ item.created_at }}</time></dd></div>
+        <div><dt>Panjang komentar</dt><dd>{{ item.message|length }} karakter</dd></div>
+        <div>
+          <dt>Model yang digunakan</dt>
+          <dd>
+            {% if info.steps %}{{ info.steps|map(attribute='cls')|join(' → ') }}{% else %}Pipeline scikit-learn{% endif %}
+            <br><a href="{{ url_for('model_info') }}" class="link small">Lihat informasi model</a>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </aside>
+</div>
+{% endblock %}

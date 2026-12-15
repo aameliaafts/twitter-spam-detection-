@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Informasi Model{% endblock %}
+{% block page_id %}model{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Informasi Model</h1>
+    <p class="muted">Model Machine Learning yang dipakai untuk mengidentifikasi spam pada komentar Twitter.</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2 class="section-title first">Alur pemrosesan komentar</h2>
+  <ol class="flow">
+    <li><span class="flow-icon">{{ icon('message') }}</span><strong>Komentar Twitter</strong><small>Teks komentar/balasan dari pengguna</small></li>
+    <li class="flow-arrow" aria-hidden="true">{{ icon('arrow-right') }}</li>
+    <li><span class="flow-icon">{{ icon('code') }}</span><strong>Text Processing</strong><small>Pembersihan (sesuai mode) &amp; tokenisasi</small></li>
+    <li class="flow-arrow" aria-hidden="true">{{ icon('arrow-right') }}</li>
+    <li><span class="flow-icon">{{ icon('database') }}</span><strong>TF-IDF</strong><small>Teks → vektor angka</small></li>
+    <li class="flow-arrow" aria-hidden="true">{{ icon('arrow-right') }}</li>
+    <li><span class="flow-icon">{{ icon('cpu') }}</span><strong>Multinomial Naive Bayes</strong><small>Hitung peluang tiap kelas</small></li>
+    <li class="flow-arrow" aria-hidden="true">{{ icon('arrow-right') }}</li>
+    <li><span class="flow-icon accent">{{ icon('shield') }}</span><strong>Hasil Prediksi</strong><small>Spam atau Non-Spam</small></li>
+  </ol>
+</section>
+
+<section class="card card-warn">
+  <h2 class="section-title first">Catatan domain: model belum dilatih pada komentar Twitter</h2>
+  <p>Model yang terpasang dilatih pada kumpulan pesan teks berbahasa Inggris (kosakata hanya {{ '{:,}'.format(info.vocab_size or 0).replace(',', '.') }} kata, tanpa fitur khusus Twitter). Aplikasi menampilkan hasilnya apa adanya, tetapi akurasi pada komentar Twitter, terutama berbahasa Indonesia atau yang memakai pola spam khas Twitter, belum teruji dan bisa rendah. Untuk akurasi optimal, latih ulang pipeline di Colab dengan dataset komentar Twitter berlabel, lalu ganti <code>spam_model.pkl</code>. Langkahnya ada di README.</p>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 class="section-title first">Ringkasan model</h2>
+    <dl class="kv">
+      <div><dt>Algoritma</dt><dd>Multinomial Naive Bayes</dd></div>
+      <div><dt>Ekstraksi fitur</dt><dd>TF-IDF</dd></div>
+      <div><dt>Jenis permasalahan</dt><dd>Klasifikasi teks (biner: Spam / Non-Spam)</dd></div>
+      <div><dt>Dataset</dt><dd>{{ meta.dataset }}</dd></div>
+      <div><dt>Dilatih menggunakan</dt><dd>{{ meta.trained_on }} (sudah dilatih sebelumnya, tidak dilatih ulang oleh aplikasi ini)</dd></div>
+      <div><dt>Pra-pemrosesan teks</dt><dd>Mode <code>{{ text_mode }}</code>{% if text_mode == 'raw' %} (teks apa adanya, sama dengan saat pelatihan){% else %} (pembersihan khusus Twitter, lihat <code>preprocessing.py</code>){% endif %}</dd></div>
+      <div><dt>Probabilitas</dt><dd>{{ 'Didukung (predict_proba)' if info.has_proba else 'Tidak didukung' }}</dd></div>
+    </dl>
+    <p class="hint">Nama dataset tidak tersimpan di dalam file model. Jika dataset Anda berbeda, ubah <code>MODEL_META</code> di <code>app.py</code>.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title first">Terbaca langsung dari file model</h2>
+    {% if info %}
+    <dl class="kv">
+      <div><dt>Tipe objek</dt><dd>{{ info.type }}</dd></div>
+      <div><dt>Langkah pipeline</dt><dd>{% for s in info.steps %}<code>{{ s.name }}</code> ({{ s.cls }}){% if not loop.last %} → {% endif %}{% endfor %}</dd></div>
+      <div><dt>Kelas</dt><dd>{% for c in info.classes %}{{ c.value }} = {{ c.label }}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
+      {% if info.vocab_size %}<div><dt>Ukuran kosakata</dt><dd>{{ '{:,}'.format(info.vocab_size).replace(',', '.') }} kata unik</dd></div>{% endif %}
+      {% if info.class_counts %}<div><dt>Data latih per kelas</dt><dd>Non-Spam: {{ '{:,}'.format(info.class_counts.get('NON_SPAM', 0)).replace(',', '.') }} · Spam: {{ '{:,}'.format(info.class_counts.get('SPAM', 0)).replace(',', '.') }}</dd></div>{% endif %}
+      {% if info.alpha is not none %}<div><dt>Smoothing (alpha)</dt><dd>{{ info.alpha }}</dd></div>{% endif %}
+    </dl>
+    {% if info.vectorizer_params %}
+    <h3 class="section-title">Parameter {{ info.vectorizer }}</h3>
+    <div class="chip-row">
+      {% for k, v in info.vectorizer_params.items() %}<span class="chip static mono">{{ k }}={{ v }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="muted">Model belum berhasil dimuat sehingga detailnya tidak dapat ditampilkan.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="section-title first">Metrik evaluasi</h2>
+  {% if metrics %}
+  <div class="metrics">
+    {% for name, value in metrics.items() %}
+    <div class="metric"><span>{{ name }}</span><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Metrik evaluasi (akurasi, precision, recall, F1-score) belum dicantumkan karena tidak tersimpan di file model. Salin angka dari hasil evaluasi notebook Colab Anda ke <code>METRICS</code> di <code>app.py</code>, dan nilainya akan tampil di sini.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2 class="section-title first">Cara kerja singkat</h2>
+  <div class="steps">
+    <div><span class="step-no">1</span><div><h3>Teks diolah</h3><p>Komentar diubah menjadi huruf kecil lalu dipecah menjadi kata-kata (token).</p></div></div>
+    <div><span class="step-no">2</span><div><h3>TF-IDF memberi bobot</h3><p>Kata yang sering muncul di suatu komentar tetapi jarang di komentar lain mendapat bobot lebih tinggi. Hasilnya berupa vektor angka.</p></div></div>
+    <div><span class="step-no">3</span><div><h3>Naive Bayes menghitung peluang</h3><p>Model membandingkan seberapa mirip vektor tersebut dengan pola komentar Spam dan Non-Spam yang dipelajari saat pelatihan, lalu memilih kelas dengan peluang tertinggi.</p></div></div>
+  </div>
+  <p class="hint">Peluang dari Naive Bayes sering kali ekstrem (mendekati 0% atau 100%) dan tidak selalu mencerminkan tingkat keyakinan yang sebenarnya.</p>
+</section>
+
+{% if load_warnings %}
+<section class="card card-warn">
+  <h2 class="section-title first">Catatan kompatibilitas</h2>
+  <p class="muted">Saat memuat model, scikit-learn memberi peringatan berikut. Untuk hasil paling aman, gunakan versi yang tertera di <code>requirements.txt</code>.</p>
+  <ul class="plain">{% for w in load_warnings %}<li class="small">{{ w }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

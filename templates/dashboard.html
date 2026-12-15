@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-body">
+    <span class="eyebrow">Machine Learning · Klasifikasi Teks</span>
+    <h1>Saring komentar spam di Twitter dalam hitungan detik.</h1>
+    <p>Tempel komentar atau balasan dari kolom komentar Twitter (X), dan model <strong>TF-IDF + Multinomial Naive Bayes</strong> akan mengklasifikasikannya sebagai <strong>Spam</strong> atau <strong>Non-Spam</strong>.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('detect') }}">{{ icon('scan') }} Mulai Deteksi</a>
+      <a class="btn btn-outline-light btn-lg" href="{{ url_for('model_info') }}">Pelajari model</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="bubble b1"><span></span><span></span><span></span></div>
+    <div class="bubble b2"><span></span><span></span></div>
+    <div class="hero-shield">{{ icon('shield') }}</div>
+  </div>
+</section>
+
+<section class="stats" aria-label="Ringkasan statistik">
+  <article class="stat">
+    <div class="stat-icon blue">{{ icon('message') }}</div>
+    <div><span class="stat-label">Total komentar dianalisis</span><strong class="stat-value" id="statTotal">–</strong></div>
+  </article>
+  <article class="stat">
+    <div class="stat-icon red">{{ icon('alert') }}</div>
+    <div><span class="stat-label">Komentar Spam</span><strong class="stat-value" id="statSpam">–</strong></div>
+  </article>
+  <article class="stat">
+    <div class="stat-icon green">{{ icon('check') }}</div>
+    <div><span class="stat-label">Komentar Non-Spam</span><strong class="stat-value" id="statNonSpam">–</strong></div>
+  </article>
+  <article class="stat">
+    <div class="stat-icon amber">{{ icon('percent') }}</div>
+    <div><span class="stat-label">Persentase spam</span><strong class="stat-value" id="statPercent">–</strong></div>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <header class="card-head">
+      <div><h2>Perbandingan Spam dan Non-Spam</h2><p class="muted">Dari seluruh analisis tersimpan</p></div>
+    </header>
+    <div class="chart-box chart-donut"><canvas id="donutChart" aria-label="Grafik donat perbandingan spam dan non-spam" role="img"></canvas></div>
+    <div class="legend" id="donutLegend"></div>
+  </article>
+
+  <article class="card">
+    <header class="card-head">
+      <div><h2>Aktivitas analisis</h2><p class="muted">14 hari terakhir</p></div>
+    </header>
+    <div class="chart-box chart-bars"><canvas id="activityChart" aria-label="Grafik batang aktivitas analisis per hari" role="img"></canvas></div>
+  </article>
+</section>
+
+<section class="card">
+  <header class="card-head">
+    <div><h2>Analisis terbaru</h2><p class="muted">8 komentar terakhir yang Anda periksa</p></div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('history') }}">Lihat semua {{ icon('arrow-right') }}</a>
+  </header>
+  <ul class="recent" id="recentList"></ul>
+  <div class="empty" id="recentEmpty" hidden>
+    <div class="empty-icon">{{ icon('inbox') }}</div>
+    <h3>Belum ada analisis</h3>
+    <p>Mulai dengan memeriksa komentar Twitter pertama Anda. Statistik dan grafik akan muncul di sini.</p>
+    <a class="btn btn-primary" href="{{ url_for('detect') }}">{{ icon('scan') }} Deteksi komentar</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}

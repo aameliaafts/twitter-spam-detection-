@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Deteksi Komentar Twitter{% endblock %}
+{% block page_id %}detect{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Deteksi Komentar Twitter</h1>
+    <p class="muted">Tempel komentar atau balasan dari Twitter (X), lalu model akan memprediksi Spam atau Non-Spam.</p>
+  </div>
+</div>
+
+<div class="detect-grid">
+  <section class="card">
+    <form id="detectForm" novalidate>
+      <label class="label" for="message">Isi komentar Twitter</label>
+      <div class="textarea-wrap" id="textareaWrap">
+        <textarea id="message" name="message" rows="8" maxlength="{{ max_length }}"
+                  placeholder="Tempel komentar/balasan Twitter di sini, misalnya: @akun cek link ini http://…" aria-describedby="fieldHint"></textarea>
+        <div class="textarea-foot">
+          <span class="field-error" id="fieldError" hidden></span>
+          <span class="counter" id="counter" aria-live="polite">0 / {{ max_length }}</span>
+        </div>
+      </div>
+      <p class="hint" id="fieldHint">Tekan <kbd>Ctrl</kbd>+<kbd>Enter</kbd> untuk menganalisis dengan cepat.</p>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn" {% if not model_ready %}disabled{% endif %}>
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-icon">{{ icon('zap') }}</span>
+          <span class="btn-label">Analisis Komentar</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-lg" id="clearBtn">{{ icon('x') }} Hapus Teks</button>
+      </div>
+    </form>
+
+    <div class="examples">
+      <h3>Contoh komentar untuk pengujian</h3>
+      <div class="chip-row" id="examples">
+        <button type="button" class="chip chip-spam" data-text="Congratulations @winner! You have won a free prize. Claim now at www.win-cash.com #giveaway">{{ icon('alert') }} Giveaway palsu</button>
+        <button type="button" class="chip chip-spam" data-text="Check out my profile for exclusive offers, click the link in bio to claim your reward">{{ icon('alert') }} Promosi link di bio</button>
+        <button type="button" class="chip chip-spam" data-text="RT @user: FREE entry to win cash, reply YES to claim your reward now http://t.co/abc123">{{ icon('alert') }} Retweet hadiah</button>
+        <button type="button" class="chip chip-ham" data-text="@jane totally agree with you, the new episode was great #nowwatching">{{ icon('check') }} Balasan biasa</button>
+        <button type="button" class="chip chip-ham" data-text="Thanks for sharing this thread, really helpful. Will try it tomorrow">{{ icon('check') }} Apresiasi thread</button>
+        <button type="button" class="chip chip-ham" data-text="@john can you send me the notes from class? thanks">{{ icon('check') }} Tanya teman</button>
+      </div>
+      <p class="note">{{ icon('info') }}<span>Model yang terpasang dilatih pada pesan berbahasa Inggris (bukan khusus komentar Twitter), sehingga spam berbahasa Indonesia atau gaya Twitter tertentu bisa terlewat. Lihat halaman Informasi Model.</span></p>
+    </div>
+  </section>
+
+  <section class="result-col" aria-live="polite">
+    <div class="card result-placeholder" id="resultPlaceholder">
+      <div class="empty-icon">{{ icon('scan') }}</div>
+      <h3>Hasil akan tampil di sini</h3>
+      <p class="muted">Masukkan komentar lalu tekan <strong>Analisis Komentar</strong>.</p>
+    </div>
+
+    <div class="card result-card" id="resultCard" hidden>
+      <div class="result-top">
+        <div class="result-badge" id="resultIcon"></div>
+        <div>
+          <span class="muted small">Hasil prediksi</span>
+          <h2 class="result-label" id="resultLabel"></h2>
+        </div>
+      </div>
+      <p class="result-explain" id="resultExplain"></p>
+
+      <div class="prob" id="probBox">
+        <div class="prob-row"><span>Probabilitas Spam</span><strong id="probSpamText"></strong></div>
+        <div class="bar"><span class="bar-fill spam" id="probSpamBar"></span></div>
+        <div class="prob-row"><span>Probabilitas Non-Spam</span><strong id="probNonSpamText"></strong></div>
+        <div class="bar"><span class="bar-fill ham" id="probNonSpamBar"></span></div>
+      </div>
+
+      <div class="signals" id="signalsBox" hidden>
+        <h4>Ciri komentar Twitter</h4>
+        <div class="chip-row" id="signalsList"></div>
+        <p class="hint">Dihitung dari teks komentar; hanya informasi tambahan dan tidak memengaruhi prediksi model.</p>
+      </div>
+
+      <div class="terms" id="termsBox" hidden>
+        <h4>Kata yang paling berpengaruh</h4>
+        <div class="chip-row" id="termsList"></div>
+      </div>
+
+      <dl class="meta">
+        <div><dt>Komentar yang dianalisis</dt><dd class="msg" id="resultMessage"></dd></div>
+        <div><dt>Waktu analisis</dt><dd id="resultTime"></dd></div>
+      </dl>
+      <a class="btn btn-ghost btn-sm" id="resultDetail" href="#">{{ icon('eye') }} Lihat detail</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Twitter Spam Detection</title>
+  <meta name="description" content="Identifikasi dan klasifikasi spam pada kolom komentar Twitter (X) dengan Machine Learning (TF-IDF + Multinomial Naive Bayes).">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="26" height="26"></span>
+        <span class="brand-text"><strong>Twitter Spam</strong><small>Detection</small></span>
+      </a>
+
+      <nav class="nav">
+        <span class="nav-label">Menu</span>
+        {% for endpoint, icon_name, label in nav_items %}
+          {% set active = (request.endpoint == endpoint) or (endpoint == 'history' and request.endpoint == 'detail') %}
+          <a href="{{ url_for(endpoint) }}" class="nav-link{% if active %} active{% endif %}"{% if active %} aria-current="page"{% endif %}>
+            {{ icon(icon_name) }}<span>{{ label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="model-status {{ 'ok' if model_ready else 'bad' }}">
+          <span class="dot"></span>
+          <div>
+            <strong>{{ 'Model aktif' if model_ready else 'Model bermasalah' }}</strong>
+            <small>TF-IDF + Multinomial NB</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Buka menu" aria-controls="sidebar">{{ icon('menu') }}</button>
+        <span class="topbar-title">Twitter Spam Detection</span>
+      </header>
+
+      <main class="content">
+        {% if not model_ready %}
+        <div class="alert alert-danger" role="alert">
+          {{ icon('alert') }}
+          <div><strong>Model tidak dapat digunakan.</strong> {{ model_error }}</div>
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="footer">
+        Twitter Spam Detection · Flask + scikit-learn · Model dilatih di Google Colab
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-icon">{{ icon('trash') }}</div>
+      <h3 id="confirmTitle">Hapus data?</h3>
+      <p id="confirmText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Batal</button>
+        <button type="button" class="btn btn-danger" id="confirmOk">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.APP = {
+      icons: {{ icon_paths|tojson }},
+      maxLength: {{ max_length }},
+      labels: {{ label_text|tojson }},
+      urls: {
+        history: {{ url_for('history')|tojson }},
+        detect: {{ url_for('detect')|tojson }}
+      }
+    };
+  </script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
